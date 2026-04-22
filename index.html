@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SR 3.0 系統建置規劃</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700;900&family=Outfit:wght@300;400;600;700;800;900&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f5f3ef;
+    --white: #ffffff;
+    --ink: #1a1410;
+    --ink2: #4a4540;
+    --ink3: #9a9590;
+    --rule: #dedad5;
+    --rule2: #eceae6;
+    --red: #d44c2e;
+    --red2: #e86a50;
+    --red-bg: #fdf0ed;
+    --green: #2a7c5e;
+    --green-bg: #eef7f3;
+    --blue: #2355a0;
+    --blue-bg: #eef2fb;
+    --amber: #c47a1e;
+    --amber-bg: #fdf4e3;
+    --purple: #6b3f9e;
+    --purple-bg: #f3edfb;
+    --teal: #1b7a7a;
+    --teal-bg: #eaf5f5;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Noto Sans TC', sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  .topbar {
+    background: var(--ink);
+    color: rgba(255,255,255,0.4);
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    padding: 10px 48px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .topbar strong { color: var(--red2); font-weight: 500; }
+
+  .hero {
+    background: var(--ink);
+    color: white;
+    padding: 64px 48px 56px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: 'SR';
+    position: absolute;
+    right: -20px; top: -40px;
+    font-family: 'Outfit', sans-serif;
+    font-weight: 900;
+    font-size: 320px;
+    color: rgba(255,255,255,0.03);
+    line-height: 1;
+    pointer-events: none;
+    user-select: none;
+    letter-spacing: -0.05em;
+  }
+
+  .hero-eyebrow { display: flex; align-items: center; gap: 10px; margin-bottom: 28px; }
+
+  .tag {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--red); color: white;
+    font-family: 'DM Mono', monospace; font-size: 10px;
+    letter-spacing: 0.15em; text-transform: uppercase;
+    padding: 5px 12px; border-radius: 2px; font-weight: 500;
+  }
+  .tag-outline {
+    background: transparent;
+    border: 1px solid rgba(255,255,255,0.2);
+    color: rgba(255,255,255,0.45);
+  }
+
+  .hero h1 {
+    font-family: 'Outfit', sans-serif;
+    font-weight: 900;
+    font-size: clamp(40px, 6vw, 80px);
+    line-height: 1;
+    letter-spacing: -0.03em;
+    position: relative; z-index: 1;
+  }
+  .hero h1 em { font-style: normal; color: var(--red2); }
+
+  .hero-sub {
+    font-size: 14px; color: rgba(255,255,255,0.45);
+    margin-top: 14px; max-width: 600px;
+    line-height: 1.65; font-weight: 300;
+    position: relative; z-index: 1;
+  }
+
+  .hero-divider { border: none; border-top: 1px solid rgba(255,255,255,0.08); margin: 36px 0 28px; }
+
+  .hero-meta { display: flex; gap: 0; position: relative; z-index: 1; flex-wrap: wrap; }
+
+  .hero-stat {
+    padding: 0 40px 0 0; margin-right: 40px;
+    border-right: 1px solid rgba(255,255,255,0.08);
+  }
+  .hero-stat:last-child { border-right: none; }
+
+  .stat-val {
+    font-family: 'Outfit', sans-serif;
+    font-weight: 800; font-size: 32px; line-height: 1; color: white;
+  }
+  .stat-val em { font-style: normal; color: var(--red2); }
+  .stat-lbl {
+    font-size: 10px; color: rgba(255,255,255,0.3); margin-top: 4px;
+    font-family: 'DM Mono', monospace; letter-spacing: 0.1em; text-transform: uppercase;
+  }
+
+  .main { max-width: 1400px; margin: 0 auto; padding: 0 48px 80px; }
+
+  .summary-strip {
+    display: grid; grid-template-columns: repeat(5, 1fr);
+    border: 1px solid var(--rule); overflow: hidden;
+    margin: 40px 0; background: var(--white);
+    box-shadow: 0 2px 16px rgba(0,0,0,0.05);
+  }
+
+  .sum-cell {
+    padding: 24px 20px;
+    border-right: 1px solid var(--rule);
+    position: relative; transition: background 0.2s;
+  }
+  .sum-cell:last-child { border-right: none; }
+  .sum-cell:hover { background: var(--bg); }
+  .sum-cell::before {
+    content: ''; position: absolute;
+    top: 0; left: 0; right: 0; height: 3px;
+  }
+  .sum-cell.c1::before { background: var(--red); }
+  .sum-cell.c2::before { background: var(--green); }
+  .sum-cell.c3::before { background: var(--blue); }
+  .sum-cell.c4::before { background: var(--amber); }
+  .sum-cell.c5::before { background: var(--purple); }
+
+  .sum-num {
+    font-family: 'Outfit', sans-serif;
+    font-weight: 800; font-size: 44px;
+    line-height: 1; letter-spacing: -0.02em;
+  }
+  .sum-cell.c1 .sum-num { color: var(--red); }
+  .sum-cell.c2 .sum-num { color: var(--green); }
+  .sum-cell.c3 .sum-num { color: var(--blue); }
+  .sum-cell.c4 .sum-num { color: var(--amber); }
+  .sum-cell.c5 .sum-num { color: var(--purple); }
+
+  .sum-lbl { font-size: 13px; font-weight: 600; color: var(--ink); margin-top: 6px; }
+  .sum-sub { font-size: 11px; color: var(--ink3); margin-top: 2px; font-family: 'DM Mono', monospace; }
+
+  .sec-label {
+    display: flex; align-items: center; gap: 16px; margin: 48px 0 20px;
+  }
+  .sec-label-text {
+    font-family: 'DM Mono', monospace; font-size: 10px;
+    letter-spacing: 0.2em; text-transform: uppercase; color: var(--ink3); white-space: nowrap;
+  }
+  .sec-label-line { flex: 1; height: 1px; background: var(--rule); }
+
+  .ctrl-bar { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
+  .ctrl-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--white); border: 1px solid var(--rule);
+    padding: 8px 16px; border-radius: 3px;
+    font-family: 'DM Mono', monospace; font-size: 11px;
+    color: var(--ink2); cursor: pointer; transition: all 0.15s;
+    letter-spacing: 0.05em;
+  }
+  .ctrl-btn:hover { background: var(--ink); color: white; border-color: var(--ink); }
+
+  .phase-accordion { display: flex; flex-direction: column; gap: 12px; margin-bottom: 48px; }
+
+  .phase-wrap {
+    background: var(--white); border: 1px solid var(--rule);
+    border-radius: 4px; overflow: hidden; transition: box-shadow 0.2s;
+  }
+  .phase-wrap:hover { box-shadow: 0 4px 24px rgba(0,0,0,0.07); }
+
+  .phase-head {
+    display: grid;
+    grid-template-columns: 6px 70px 1fr auto auto;
+    align-items: center; gap: 20px;
+    padding: 18px 24px; cursor: pointer;
+    background: var(--white); transition: background 0.15s;
+  }
+  .phase-head:hover { background: var(--bg); }
+
+  .phase-accent { height: 100%; width: 100%; border-radius: 2px; }
+
+  .phase-badge {
+    font-family: 'Outfit', sans-serif;
+    font-weight: 800; font-size: 13px;
+    letter-spacing: 0.05em; padding: 6px 12px;
+    border-radius: 3px; text-align: center;
+  }
+
+  .phase-title-group h2 {
+    font-family: 'Outfit', sans-serif;
+    font-weight: 700; font-size: 17px;
+    letter-spacing: -0.01em; color: var(--ink);
+  }
+  .phase-title-group p { font-size: 12px; color: var(--ink3); margin-top: 2px; font-weight: 300; }
+
+  .phase-range { font-family: 'DM Mono', monospace; font-size: 12px; color: var(--ink3); text-align: right; white-space: nowrap; }
+  .phase-range strong { display: block; font-size: 14px; font-weight: 500; color: var(--ink); }
+
+  .phase-toggle {
+    width: 32px; height: 32px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; line-height: 1; font-weight: 300;
+    color: var(--ink3); background: var(--bg); flex-shrink: 0;
+    transition: all 0.2s; cursor: pointer; user-select: none;
+  }
+  .phase-toggle.open { background: var(--ink); color: white; transform: rotate(45deg); }
+
+  .phase-body { display: none; border-top: 1px solid var(--rule2); }
+  .phase-body.open { display: block; }
+
+  .p0 .phase-accent { background: var(--red); }
+  .p0 .phase-badge { background: var(--red-bg); color: var(--red); }
+  .p1 .phase-accent { background: var(--green); }
+  .p1 .phase-badge { background: var(--green-bg); color: var(--green); }
+  .p2 .phase-accent { background: var(--blue); }
+  .p2 .phase-badge { background: var(--blue-bg); color: var(--blue); }
+  .p3 .phase-accent { background: var(--amber); }
+  .p3 .phase-badge { background: var(--amber-bg); color: var(--amber); }
+  .p4 .phase-accent { background: var(--teal); }
+  .p4 .phase-badge { background: var(--teal-bg); color: var(--teal); }
+  .p5 .phase-accent { background: var(--purple); }
+  .p5 .phase-badge { background: var(--purple-bg); color: var(--purple); }
+
+  .t-table { width: 100%; border-collapse: collapse; }
+  .t-table th {
+    padding: 10px 16px; text-align: left;
+    font-family: 'DM Mono', monospace; font-size: 10px;
+    letter-spacing: 0.15em; text-transform: uppercase;
+    color: var(--ink3); background: var(--bg);
+    border-bottom: 1px solid var(--rule); font-weight: 400;
+  }
+  .t-table td { padding: 14px 16px; font-size: 13px; border-bottom: 1px solid var(--rule2); vertical-align: top; }
+  .t-table tr:last-child td { border-bottom: none; }
+  .t-table tr:hover td { background: rgba(245,243,239,0.5); }
+
+  .t-name { font-weight: 600; color: var(--ink); margin-bottom: 4px; }
+  .t-desc { font-size: 12px; color: var(--ink3); line-height: 1.55; font-weight: 300; }
+
+  .owner-chip {
+    display: inline-flex; align-items: center;
+    background: var(--bg); border: 1px solid var(--rule);
+    border-radius: 3px; padding: 4px 9px;
+    font-family: 'DM Mono', monospace; font-size: 10px;
+    color: var(--ink2); white-space: nowrap;
+  }
+
+  .prio {
+    display: inline-flex; align-items: center;
+    font-family: 'DM Mono', monospace; font-size: 10px;
+    font-weight: 500; letter-spacing: 0.08em;
+    padding: 4px 9px; border-radius: 3px; white-space: nowrap;
+  }
+  .prio.h { background: var(--red-bg); color: var(--red); border: 1px solid #f5c5bb; }
+  .prio.m { background: var(--amber-bg); color: var(--amber); border: 1px solid #f0d5a0; }
+  .prio.l { background: var(--green-bg); color: var(--green); border: 1px solid #b0d9c8; }
+
+  .d-tag {
+    display: inline-block;
+    background: var(--blue-bg); color: var(--blue);
+    border: 1px solid #c0cfec; border-radius: 3px;
+    padding: 3px 8px; font-size: 10px;
+    font-family: 'DM Mono', monospace;
+    margin: 2px 2px 0 0;
+  }
+
+  .gantt-wrap {
+    background: var(--white); border: 1px solid var(--rule);
+    border-radius: 4px; overflow: hidden; margin-bottom: 48px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+  }
+  .gantt-head-row { display: grid; grid-template-columns: 240px 1fr; background: var(--ink); }
+  .gantt-head-lbl {
+    padding: 14px 20px;
+    font-family: 'DM Mono', monospace; font-size: 10px;
+    letter-spacing: 0.15em; text-transform: uppercase;
+    color: rgba(255,255,255,0.3);
+    border-right: 1px solid rgba(255,255,255,0.07);
+  }
+  .gantt-months-row { display: flex; }
+  .gantt-month-cell {
+    flex: 1; padding: 14px 8px; text-align: center;
+    font-family: 'DM Mono', monospace; font-size: 10px;
+    color: rgba(255,255,255,0.3); letter-spacing: 0.08em;
+    border-right: 1px solid rgba(255,255,255,0.04);
+  }
+  .gantt-month-cell:last-child { border-right: none; }
+
+  .gantt-data-row {
+    display: grid; grid-template-columns: 240px 1fr;
+    border-bottom: 1px solid var(--rule2);
+    align-items: center; min-height: 52px; transition: background 0.15s;
+  }
+  .gantt-data-row:last-child { border-bottom: none; }
+  .gantt-data-row:hover { background: var(--bg); }
+
+  .gantt-label {
+    padding: 12px 20px; border-right: 1px solid var(--rule2);
+    display: flex; align-items: center; gap: 10px; height: 100%;
+  }
+  .g-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .g-name { font-size: 12px; font-weight: 500; color: var(--ink2); line-height: 1.3; }
+  .g-weeks { font-size: 10px; color: var(--ink3); font-family: 'DM Mono', monospace; }
+
+  .gantt-bar-zone { padding: 12px 16px; height: 52px; display: flex; align-items: center; }
+  .g-track { width: 100%; height: 22px; position: relative; background: var(--rule2); border-radius: 2px; }
+  .g-bar {
+    position: absolute; height: 100%; border-radius: 2px;
+    display: flex; align-items: center; padding: 0 10px;
+    font-family: 'DM Mono', monospace; font-size: 10px;
+    font-weight: 500; color: white; white-space: nowrap; overflow: hidden;
+    letter-spacing: 0.05em;
+  }
+
+  .risk-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+    gap: 14px; margin-bottom: 48px;
+  }
+  .risk-card {
+    background: var(--white); border: 1px solid var(--rule);
+    border-radius: 4px; overflow: hidden; transition: box-shadow 0.2s;
+  }
+  .risk-card:hover { box-shadow: 0 4px 20px rgba(0,0,0,0.07); }
+
+  .risk-card-top {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--rule2);
+    display: flex; align-items: flex-start;
+    justify-content: space-between; gap: 12px;
+  }
+  .risk-title { font-weight: 600; font-size: 14px; color: var(--ink); }
+  .risk-desc { font-size: 12px; color: var(--ink3); line-height: 1.55; font-weight: 300; padding: 12px 20px; }
+
+  .risk-lvl {
+    font-family: 'DM Mono', monospace; font-size: 10px; font-weight: 500;
+    letter-spacing: 0.1em; padding: 4px 10px; border-radius: 2px;
+    white-space: nowrap; flex-shrink: 0;
+  }
+  .risk-lvl.hi { background: var(--red-bg); color: var(--red); border: 1px solid #f5c5bb; }
+  .risk-lvl.md { background: var(--amber-bg); color: var(--amber); border: 1px solid #f0d5a0; }
+
+  .risk-action {
+    padding: 12px 20px; background: var(--bg);
+    font-size: 12px; color: var(--ink2); line-height: 1.55; font-weight: 300;
+  }
+  .risk-action strong {
+    display: block; font-size: 10px; font-family: 'DM Mono', monospace;
+    letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink3); margin-bottom: 4px;
+  }
+
+  .team-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 12px; margin-bottom: 64px;
+  }
+  .team-card {
+    background: var(--white); border: 1px solid var(--rule);
+    border-radius: 4px; padding: 20px; transition: box-shadow 0.2s;
+  }
+  .team-card:hover { box-shadow: 0 4px 20px rgba(0,0,0,0.07); }
+
+  .t-role {
+    font-family: 'DM Mono', monospace; font-size: 9px;
+    letter-spacing: 0.15em; text-transform: uppercase;
+    color: var(--red); margin-bottom: 8px;
+  }
+  .t-title { font-family: 'Outfit', sans-serif; font-weight: 700; font-size: 16px; color: var(--ink); margin-bottom: 8px; }
+  .t-count {
+    display: inline-flex; align-items: center;
+    background: var(--bg); border: 1px solid var(--rule);
+    padding: 4px 10px; border-radius: 3px;
+    font-family: 'DM Mono', monospace; font-size: 11px;
+    color: var(--ink2); margin-bottom: 12px;
+  }
+  .t-resp { font-size: 12px; color: var(--ink3); line-height: 1.6; font-weight: 300; }
+
+  .footer {
+    background: var(--ink); color: rgba(255,255,255,0.35);
+    padding: 32px 48px;
+    display: flex; justify-content: space-between; align-items: center;
+    flex-wrap: wrap; gap: 20px;
+  }
+  .footer-brand { font-family: 'Outfit', sans-serif; font-weight: 900; font-size: 22px; color: white; letter-spacing: -0.02em; }
+  .footer-brand em { font-style: normal; color: var(--red2); }
+  .footer-meta { display: flex; gap: 32px; flex-wrap: wrap; }
+  .footer-stat { text-align: center; }
+  .footer-num { font-family: 'Outfit', sans-serif; font-weight: 800; font-size: 24px; color: white; }
+  .footer-lbl { font-size: 10px; font-family: 'DM Mono', monospace; letter-spacing: 0.1em; color: rgba(255,255,255,0.25); }
+
+  @media (max-width: 900px) {
+    .topbar, .hero, .main, .footer { padding-left: 20px; padding-right: 20px; }
+    .summary-strip { grid-template-columns: repeat(2, 1fr); }
+    .phase-head { grid-template-columns: 6px 60px 1fr auto; }
+    .phase-range { display: none; }
+    .hero h1 { font-size: 40px; }
+    .gantt-wrap { overflow-x: auto; }
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <span>INTERNAL DOCUMENT <strong>CONFIDENTIAL</strong></span>
+  <span>SR 3.0 <strong>//</strong> System Build Planning <strong>//</strong> v1.0</span>
+</div>
+
+<div class="hero">
+  <div class="hero-eyebrow">
+    <span class="tag">SR 3.0</span>
+    <span class="tag tag-outline">Project Blueprint</span>
+    <span class="tag tag-outline">Help Desk Platform</span>
+  </div>
+  <h1>系統建置<br><em>時程規劃</em></h1>
+  <p class="hero-sub">Help Desk 問題解決開單平台 — 完整專案計畫，涵蓋需求調研、系統設計、開發實作、測試驗收至正式上線的全流程藍圖</p>
+  <hr class="hero-divider">
+  <div class="hero-meta">
+    <div class="hero-stat">
+      <div class="stat-val">24<em>w</em></div>
+      <div class="stat-lbl">總工期</div>
+    </div>
+    <div class="hero-stat">
+      <div class="stat-val">6</div>
+      <div class="stat-lbl">開發階段</div>
+    </div>
+    <div class="hero-stat">
+      <div class="stat-val">48<em>+</em></div>
+      <div class="stat-lbl">工作任務</div>
+    </div>
+    <div class="hero-stat">
+      <div class="stat-val">Agile</div>
+      <div class="stat-lbl">開發方法</div>
+    </div>
+  </div>
+</div>
+
+<div class="main">
+
+  <div class="summary-strip">
+    <div class="sum-cell c1"><div class="sum-num">6</div><div class="sum-lbl">主要開發階段</div><div class="sum-sub">Phase 0 ~ Phase 5</div></div>
+    <div class="sum-cell c2"><div class="sum-num">24</div><div class="sum-lbl">總開發週數</div><div class="sum-sub">約 6 個月</div></div>
+    <div class="sum-cell c3"><div class="sum-num">48+</div><div class="sum-lbl">細項工作任務</div><div class="sum-sub">跨團隊協作</div></div>
+    <div class="sum-cell c4"><div class="sum-num">8</div><div class="sum-lbl">核心功能模組</div><div class="sum-sub">票務 / 派工 / 報表…</div></div>
+    <div class="sum-cell c5"><div class="sum-num">3</div><div class="sum-lbl">重要里程碑</div><div class="sum-sub">UAT / Pilot / Go-Live</div></div>
+  </div>
+
+  <div class="sec-label">
+    <span class="sec-label-text">// 詳細階段任務</span>
+    <div class="sec-label-line"></div>
+  </div>
+
+  <div class="ctrl-bar">
+    <button class="ctrl-btn" onclick="toggleAll()">⊞ 展開 / 收合所有階段</button>
+  </div>
+
+  <div class="phase-accordion">
+
+    <!-- P0 -->
+    <div class="phase-wrap p0">
+      <div class="phase-head" onclick="togglePhase(this)">
+        <div class="phase-accent"></div>
+        <div class="phase-badge">P0</div>
+        <div class="phase-title-group"><h2>專案啟動 &amp; 需求調研</h2><p>Kickoff、利害關係人訪談、AS-IS 流程盤查、需求文件撰寫</p></div>
+        <div class="phase-range"><strong>Week 1 – 3</strong><span>3 週</span></div>
+        <div class="phase-toggle">+</div>
+      </div>
+      <div class="phase-body">
+        <table class="t-table">
+          <thead><tr><th style="width:28%">任務名稱</th><th style="width:34%">工作內容說明</th><th style="width:12%">負責人</th><th style="width:10%">優先級</th><th style="width:16%">交付物</th></tr></thead>
+          <tbody>
+            <tr><td><div class="t-name">1.1 專案 Kickoff 會議</div><div class="t-desc">召集所有利害關係人，確認目標、範疇與成功指標</div></td><td><div class="t-desc">準備會議議程、確認與會名單（IT、業務、管理層）、建立專案章程（Project Charter）、分配角色與職責（RACI）</div></td><td><span class="owner-chip">PM</span></td><td><span class="prio h">HIGH</span></td><td><span class="d-tag">Project Charter</span><span class="d-tag">RACI 矩陣</span></td></tr>
+            <tr><td><div class="t-name">1.2 現況流程盤查（AS-IS）</div><div class="t-desc">分析現有問題回報管道與痛點</div></td><td><div class="t-desc">訪談 Help Desk 人員（一線、二線）、IT 主管、終端使用者代表；盤點現有工具（Email、電話、Line群等）；記錄流程瓶頸與手動作業痛點</div></td><td><span class="owner-chip">BA</span></td><td><span class="prio h">HIGH</span></td><td><span class="d-tag">AS-IS 流程圖</span><span class="d-tag">訪談紀錄</span></td></tr>
+            <tr><td><div class="t-name">1.3 功能需求收集</div><div class="t-desc">定義系統功能需求與非功能需求</div></td><td><div class="t-desc">舉辦需求工作坊（Workshop）；收集報修類別、SLA 要求、派工規則、通知機制、報表需求；定義使用者角色：申請者、一線客服、技術人員、主管、管理員</div></td><td><span class="owner-chip">BA</span></td><td><span class="prio h">HIGH</span></td><td><span class="d-tag">BRD 需求文件</span><span class="d-tag">User Stories</span></td></tr>
+            <tr><td><div class="t-name">1.4 技術可行性評估</div><div class="t-desc">評估技術選型與基礎架構需求</div></td><td><div class="t-desc">評估自建 vs 導入現有平台（JIRA SD、ServiceNow、Freshdesk）；確認技術堆疊；盤查 IT 基礎架構（AD/LDAP、Email Server、SSO）</div></td><td><span class="owner-chip">SA / Arch</span></td><td><span class="prio h">HIGH</span></td><td><span class="d-tag">技術選型報告</span><span class="d-tag">POC 評估</span></td></tr>
+            <tr><td><div class="t-name">1.5 需求確認與簽核</div><div class="t-desc">與業主確認需求範疇，凍結版本</div></td><td><div class="t-desc">召開需求確認會議；取得業主簽核；建立需求變更管制流程（Change Control）；輸出 SRS（系統需求規格書）</div></td><td><span class="owner-chip">PM / BA</span></td><td><span class="prio h">HIGH</span></td><td><span class="d-tag">SRS 規格書</span><span class="d-tag">簽核文件</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- P1 -->
+    <div class="phase-wrap p1">
+      <div class="phase-head" onclick="togglePhase(this)">
+        <div class="phase-accent"></div>
+        <div class="phase-badge">P1</div>
+        <div class="phase-title-group"><h2>系統設計 &amp; 架構規劃</h2><p>UI/UX 設計、資料庫 Schema、API 規格、系統架構藍圖</p></div>
+        <div class="phase-range"><strong>Week 4 – 7</strong><span>4 週</span></div>
+        <div class="phase-toggle">+</div>
+      </div>
+      <div class="phase-body">
+        <table class="t-table">
+          <thead><tr><th style="width:28%">任務名稱</th><th style="width:34%">工作內容說明</th><th style="width:12%">負責人</th><th style="width:10%">優先級</th><th style="width:16%">交付物</th></tr></thead>
+          <tbody>
+            <tr><td><div class="t-name">2.1 系統架構設計</div><div class="t-desc">規劃整體技術架構、部署模型、安全策略</div></td><td><div class="t-desc">設計三層架構；規劃微服務或 Monolith 策略；設計 HA/DR 機制；確認身份驗證方案（SSO、OAuth 2.0、LDAP）</div></td><td><span class="owner-chip">SA / Arch</span></td><td><span class="prio h">HIGH</span></td><td><span class="d-tag">系統架構圖</span><span class="d-tag">部署架構圖</span></td></tr>
+            <tr><td><div class="t-name">2.2 資料庫設計</div><div class="t-desc">設計完整資料模型與 Schema</div></td><td><div class="t-desc">設計核心實體：Ticket、User、Category、SLA、Assignment、Comment、Attachment、Audit Log；繪製 ER Diagram；定義索引策略與資料保留政策</div></td><td><span class="owner-chip">DBA / SA</span></td><td><span class="prio h">HIGH</span></td><td><span class="d-tag">ER Diagram</span><span class="d-tag">Schema DDL</span></td></tr>
+            <tr><td><div class="t-name">2.3 UI/UX 設計</div><div class="t-desc">使用者介面原型設計與體驗規劃</div></td><td><div class="t-desc">設計 Information Architecture；製作低保真 Wireframe 及高保真 Mockup（含 Mobile RWD）；設計 Design System；進行 Usability Testing 並迭代</div></td><td><span class="owner-chip">UX/UI</span></td><td><span class="prio h">HIGH</span></td><td><span class="d-tag">Figma Prototype</span><span class="d-tag">Design System</span></td></tr>
+            <tr><td><div class="t-name">2.4 API 規格設計</div><div class="t-desc">定義前後端 RESTful API 介面規格</div></td><td><div class="t-desc">設計各模組 API Endpoints；定義 Request/Response Schema；規劃 API 版本管理；建立 OpenAPI（Swagger）文件；定義錯誤碼規範</div></td><td><span class="owner-chip">SA / 後端Dev</span></td><td><span class="prio h">HIGH</span></td><td><span class="d-tag">Swagger API Spec</span></td></tr>
+            <tr><td><div class="t-name">2.5 整合設計</div><div class="t-desc">規劃與外部系統整合方式</div></td><td><div class="t-desc">規劃 Email 通知整合（SMTP/SendGrid）；設計 AD/LDAP 同步機制；規劃 Webhook 外部通知（Teams、Slack）；確認 API Gateway / 防火牆規則</div></td><td><span class="owner-chip">SA</span></td><td><span class="prio m">MED</span></td><td><span class="d-tag">整合架構圖</span><span class="d-tag">介接規格文件</span></td></tr>
+            <tr><td><div class="t-name">2.6 設計審查（Design Review）</div><div class="t-desc">召集技術審查，確認設計合理性</div></td><td><div class="t-desc">架構審查、資安審查、DBA Schema 審查、UI 易用性評審；取得業主確認</div></td><td><span class="owner-chip">PM / SA</span></td><td><span class="prio h">HIGH</span></td><td><span class="d-tag">審查紀錄</span><span class="d-tag">設計簽核</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- P2 -->
+    <div class="phase-wrap p2">
+      <div class="phase-head" onclick="togglePhase(this)">
+        <div class="phase-accent"></div>
+        <div class="phase-badge">P2</div>
+        <div class="phase-title-group"><h2>核心功能開發（Sprint 1–3）</h2><p>票務核心、使用者管理、SLA 引擎、通知系統、後台管理</p></div>
+        <div class="phase-range"><strong>Week 8 – 15</strong><span>8 週 / 3 Sprints</span></div>
+        <div class="phase-toggle">+</div>
+      </div>
+      <div class="phase-body">
+        <table class="t-table">
+          <thead><tr><th style="width:28%">任務名稱</th><th style="width:34%">工作內容說明</th><th style="width:12%">負責人</th><th style="width:10%">優先級</th><th style="width:16%">交付物</th></tr></thead>
+          <tbody>
+            <tr><td><div class="t-name">Sprint 1｜票務核心模組</div><div class="t-desc">Week 8–10（2 週）</div></td><td><div class="t-desc"><b>開單：</b>多管道提交（Web/Email/API）、表單驗證、附件上傳 ｜ <b>工單管理：</b>CRUD、狀態機（New→Assigned→In Progress→Pending→Resolved→Closed）｜ <b>分類系統：</b>多層次分類 ｜ <b>搜尋：</b>全文搜索、進階篩選 ｜ <b>歷史紀錄：</b>完整操作 Audit Trail</div></td><td><span class="owner-chip">Full-stack</span></td><td><span class="prio h">HIGH</span></td><td><span class="d-tag">票務核心 API</span><span class="d-tag">前端介面</span></td></tr>
+            <tr><td><div class="t-name">Sprint 1｜使用者 &amp; 權限模組</div><div class="t-desc">Week 8–10（2 週）</div></td><td><div class="t-desc"><b>身份驗證：</b>本地帳號 + SSO/LDAP、JWT Token ｜ <b>角色管理：</b>RBAC（申請者/L1客服/L2技術/組長/IT主管/管理員）｜ <b>使用者管理：</b>批次匯入（CSV）、部門/群組管理</div></td><td><span class="owner-chip">後端Dev</span></td><td><span class="prio h">HIGH</span></td><td><span class="d-tag">Auth API</span><span class="d-tag">RBAC 模組</span></td></tr>
+            <tr><td><div class="t-name">Sprint 2｜派工 &amp; SLA 引擎</div><div class="t-desc">Week 11–13（2.5 週）</div></td><td><div class="t-desc"><b>自動派工：</b>輪替派工 / 技能匹配 / 工作量均衡 ｜ <b>SLA 管理：</b>依優先級設定（P1:4H/P2:8H/P3:24H/P4:48H）、計時器、違反前預警 ｜ <b>業務時間設定：</b>工作時間、假日行事曆 ｜ <b>Escalation：</b>逾時自動升級通知主管</div></td><td><span class="owner-chip">後端Dev</span></td><td><span class="prio h">HIGH</span></td><td><span class="d-tag">SLA Engine</span><span class="d-tag">派工模組</span></td></tr>
+            <tr><td><div class="t-name">Sprint 2｜通知 &amp; 溝通模組</div><div class="t-desc">Week 11–13（2.5 週）</div></td><td><div class="t-desc"><b>Email 通知：</b>開單確認/狀態更新/完成通知/SLA 警示（HTML模板）｜ <b>即時通知：</b>WebSocket、通知中心 ｜ <b>留言/回覆：</b>公開留言、內部備註、@ 提及 ｜ <b>整合：</b>Teams/Slack Webhook</div></td><td><span class="owner-chip">Full-stack</span></td><td><span class="prio h">HIGH</span></td><td><span class="d-tag">通知服務</span><span class="d-tag">留言 API</span></td></tr>
+            <tr><td><div class="t-name">Sprint 3｜後台管理介面</div><div class="t-desc">Week 13–15（2.5 週）</div></td><td><div class="t-desc"><b>工單後台：</b>進階搜尋、批次操作、自訂欄位 ｜ <b>系統設定：</b>分類管理、Email 模板編輯、SLA 規則 ｜ <b>組織管理：</b>部門/群組/使用者管理 ｜ <b>知識庫（FAQ）：</b>文章管理、申請者自助查閱 ｜ <b>Agent 看板：</b>待處理佇列、快速操作</div></td><td><span class="owner-chip">Full-stack</span></td><td><span class="prio h">HIGH</span></td><td><span class="d-tag">管理後台</span><span class="d-tag">知識庫 MVP</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- P3 -->
+    <div class="phase-wrap p3">
+      <div class="phase-head" onclick="togglePhase(this)">
+        <div class="phase-accent"></div>
+        <div class="phase-badge">P3</div>
+        <div class="phase-title-group"><h2>進階功能開發（Sprint 4–5）</h2><p>報表儀表板、問卷滿意度、資產關聯、PWA 行動裝置</p></div>
+        <div class="phase-range"><strong>Week 16 – 19</strong><span>4 週 / 2 Sprints</span></div>
+        <div class="phase-toggle">+</div>
+      </div>
+      <div class="phase-body">
+        <table class="t-table">
+          <thead><tr><th style="width:28%">任務名稱</th><th style="width:34%">工作內容說明</th><th style="width:12%">負責人</th><th style="width:10%">優先級</th><th style="width:16%">交付物</th></tr></thead>
+          <tbody>
+            <tr><td><div class="t-name">Sprint 4｜報表 &amp; 分析儀表板</div><div class="t-desc">Week 16–17（2 週）</div></td><td><div class="t-desc"><b>管理層 KPI：</b>開單量/解決率/平均解決時間/SLA 達成率 ｜ <b>趨勢分析：</b>每日/週/月趨勢圖、分類分佈、熱力圖 ｜ <b>人員績效：</b>工作量、解決時間、客戶評分排行 ｜ <b>排程報表：</b>定期 Email 自動發送、Excel/PDF 匯出</div></td><td><span class="owner-chip">後端Dev / FE</span></td><td><span class="prio h">HIGH</span></td><td><span class="d-tag">報表模組</span><span class="d-tag">匯出功能</span></td></tr>
+            <tr><td><div class="t-name">Sprint 4｜滿意度調查（CSAT）</div><div class="t-desc">Week 16–17（2 週）</div></td><td><div class="t-desc"><b>CSAT 問卷：</b>工單關閉後自動發送（星級評分 + 文字意見）｜ <b>問卷管理：</b>題目自訂、發送間隔設定 ｜ <b>評分統計：</b>整體及人員個別分數 ｜ <b>低分追蹤：</b>自動通知主管</div></td><td><span class="owner-chip">後端Dev</span></td><td><span class="prio m">MED</span></td><td><span class="d-tag">CSAT 模組</span></td></tr>
+            <tr><td><div class="t-name">Sprint 5｜資產管理整合</div><div class="t-desc">Week 18–19（2 週）</div></td><td><div class="t-desc"><b>資產清冊：</b>電腦、網路設備、軟體授權基本資料維護 ｜ <b>工單關聯：</b>開單時選擇關聯資產 ｜ <b>資產歷史：</b>查閱特定資產歷史報修紀錄 ｜ <b>CMDB 整合（可選）：</b>與既有 ITAM 工具 API 整合</div></td><td><span class="owner-chip">後端Dev</span></td><td><span class="prio m">MED</span></td><td><span class="d-tag">資產模組</span></td></tr>
+            <tr><td><div class="t-name">Sprint 5｜行動裝置優化 &amp; PWA</div><div class="t-desc">Week 18–19（2 週）</div></td><td><div class="t-desc"><b>RWD 完整優化：</b>所有頁面適配手機/平板 ｜ <b>PWA：</b>可加入主畫面、離線快取、Push Notification ｜ <b>行動優先流程：</b>快速開單（拍照上傳）｜ <b>效能優化：</b>Lazy Loading、Code Splitting、CDN</div></td><td><span class="owner-chip">前端Dev</span></td><td><span class="prio m">MED</span></td><td><span class="d-tag">PWA</span><span class="d-tag">RWD 完成</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- P4 -->
+    <div class="phase-wrap p4">
+      <div class="phase-head" onclick="togglePhase(this)">
+        <div class="phase-accent"></div>
+        <div class="phase-badge">P4</div>
+        <div class="phase-title-group"><h2>測試 &amp; 品質驗收（QA / UAT）</h2><p>單元測試、整合測試、效能測試、使用者驗收測試、資安測試</p></div>
+        <div class="phase-range"><strong>Week 20 – 22</strong><span>3 週</span></div>
+        <div class="phase-toggle">+</div>
+      </div>
+      <div class="phase-body">
+        <table class="t-table">
+          <thead><tr><th style="width:28%">任務名稱</th><th style="width:34%">工作內容說明</th><th style="width:12%">負責人</th><th style="width:10%">優先級</th><th style="width:16%">交付物</th></tr></thead>
+          <tbody>
+            <tr><td><div class="t-name">5.1 功能測試</div><div class="t-desc">依 Test Case 逐一驗證所有功能</div></td><td><div class="t-desc">撰寫完整 Test Case（預計 200+ 案例）；Happy Path / Edge Case 測試；各角色權限隔離測試；跨瀏覽器（Chrome/Firefox/Edge/Safari）及手機裝置測試</div></td><td><span class="owner-chip">QA</span></td><td><span class="prio h">HIGH</span></td><td><span class="d-tag">Test Cases</span><span class="d-tag">測試報告</span></td></tr>
+            <tr><td><div class="t-name">5.2 整合測試</div><div class="t-desc">測試各模組間及外部系統的整合</div></td><td><div class="t-desc">API 整合測試（Postman Collection）；Email 通知端到端測試；LDAP/AD 登入測試；Teams/Slack Webhook 測試；資料庫交易一致性測試；SLA 計時器排程測試</div></td><td><span class="owner-chip">QA / Dev</span></td><td><span class="prio h">HIGH</span></td><td><span class="d-tag">Integration Report</span></td></tr>
+            <tr><td><div class="t-name">5.3 效能 &amp; 負載測試</div><div class="t-desc">確認系統在高峰流量下的穩定性</div></td><td><div class="t-desc">使用 JMeter / k6 模擬高並發（目標：500 並發用戶）；頁面回應時間（目標 P95 &lt; 2秒）；資料庫查詢效能分析；壓力測試至系統極限；識別瓶頸並優化</div></td><td><span class="owner-chip">QA / DBA</span></td><td><span class="prio h">HIGH</span></td><td><span class="d-tag">效能測試報告</span></td></tr>
+            <tr><td><div class="t-name">5.4 資安測試</div><div class="t-desc">確保系統符合安全標準</div></td><td><div class="t-desc">OWASP Top 10 弱點掃描；SQL Injection / XSS / CSRF 測試；身份驗證 &amp; 授權漏洞測試；敏感資料加密驗證（TLS 1.2+、AES-256）；滲透測試（可委外）；弱點修補</div></td><td><span class="owner-chip">資安 / QA</span></td><td><span class="prio h">HIGH</span></td><td><span class="d-tag">資安掃描報告</span><span class="d-tag">修補紀錄</span></td></tr>
+            <tr><td><div class="t-name">5.5 使用者驗收測試（UAT）</div><div class="t-desc">業主與終端使用者確認系統符合需求</div></td><td><div class="t-desc">建立 UAT 環境（含測試資料）；召集業主、Help Desk 人員、使用者代表；依 UAT Script 執行驗收；收集缺陷（Defect Log）；修正 Critical/High 等級缺陷；取得 UAT 簽核</div></td><td><span class="owner-chip">PM / BA / QA</span></td><td><span class="prio h">HIGH</span></td><td><span class="d-tag">UAT Report</span><span class="d-tag">UAT 簽核</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- P5 -->
+    <div class="phase-wrap p5">
+      <div class="phase-head" onclick="togglePhase(this)">
+        <div class="phase-accent"></div>
+        <div class="phase-badge">P5</div>
+        <div class="phase-title-group"><h2>上線部署 &amp; 維運準備</h2><p>Pilot 試運行、教育訓練、正式上線、監控建置、Go-Live</p></div>
+        <div class="phase-range"><strong>Week 23 – 24</strong><span>2 週</span></div>
+        <div class="phase-toggle">+</div>
+      </div>
+      <div class="phase-body">
+        <table class="t-table">
+          <thead><tr><th style="width:28%">任務名稱</th><th style="width:34%">工作內容說明</th><th style="width:12%">負責人</th><th style="width:10%">優先級</th><th style="width:16%">交付物</th></tr></thead>
+          <tbody>
+            <tr><td><div class="t-name">6.1 Pilot 試運行</div><div class="t-desc">Week 21–22，選定小範圍部門先行試用</div></td><td><div class="t-desc">選定 1–2 個部門（約 20–50 人）進行 Pilot；監控系統穩定性與使用者回饋；快速修正 Pilot 期間問題；確認監控告警正常運作</div></td><td><span class="owner-chip">PM / Ops</span></td><td><span class="prio h">HIGH</span></td><td><span class="d-tag">Pilot 報告</span></td></tr>
+            <tr><td><div class="t-name">6.2 教育訓練</div><div class="t-desc">對所有使用者角色進行系統操作培訓</div></td><td><div class="t-desc"><b>管理員：</b>系統設定、使用者管理、SLA 規則（2H）｜ <b>Help Desk 客服：</b>工單處理流程、派工（4H）｜ <b>技術人員：</b>工單接收/處理/關閉（2H）｜ <b>一般使用者：</b>線上影片 + PDF 操作手冊（30min）</div></td><td><span class="owner-chip">PM / BA</span></td><td><span class="prio h">HIGH</span></td><td><span class="d-tag">操作手冊</span><span class="d-tag">教學影片</span></td></tr>
+            <tr><td><div class="t-name">6.3 正式環境部署</div><div class="t-desc">上線前最終環境建置與資料遷移</div></td><td><div class="t-desc">正式環境建置（Server/Container/Cloud）；SSL 憑證 &amp; 域名設定；資料遷移（歷史工單/帳號/組織架構）；系統參數設定；防火牆與存取控制；備份策略（每日全備 + 每小時增量）</div></td><td><span class="owner-chip">DevOps / Ops</span></td><td><span class="prio h">HIGH</span></td><td><span class="d-tag">部署完成</span><span class="d-tag">遷移報告</span></td></tr>
+            <tr><td><div class="t-name">6.4 監控 &amp; 維運建置</div><div class="t-desc">建立完整系統監控與告警機制</div></td><td><div class="t-desc">APM 監控（Datadog/Grafana+Prometheus/CloudWatch）；Log 集中管理（ELK Stack）；健康檢查端點（/health）；告警設定（CPU/Memory/Response Time/Error Rate）；On-Call 輪班 &amp; Runbook</div></td><td><span class="owner-chip">DevOps</span></td><td><span class="prio h">HIGH</span></td><td><span class="d-tag">監控儀表板</span><span class="d-tag">Runbook</span></td></tr>
+            <tr><td><div class="t-name">6.5 正式上線（Go-Live）</div><div class="t-desc">全面上線與上線後密集支援</div></td><td><div class="t-desc"><b>上線前：</b>最終 Checklist（100+ 項）、Roll-back 計畫 ｜ <b>上線日：</b>全員通知、舊系統停用、技術人員待命 ｜ <b>上線後 1 週：</b>War Room 密集監控、Hotfix 流程 ｜ <b>上線後 1 個月：</b>穩定期支援、下一版本規劃</div></td><td><span class="owner-chip">全團隊</span></td><td><span class="prio h">HIGH</span></td><td><span class="d-tag">Go-Live 完成</span><span class="d-tag">上線報告</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- GANTT -->
+  <div class="sec-label">
+    <span class="sec-label-text">// Gantt 甘特圖（24 週）</span>
+    <div class="sec-label-line"></div>
+  </div>
+
+  <div class="gantt-wrap">
+    <div class="gantt-head-row">
+      <div class="gantt-head-lbl">階段名稱</div>
+      <div class="gantt-months-row">
+        <div class="gantt-month-cell">Month 1</div>
+        <div class="gantt-month-cell">Month 2</div>
+        <div class="gantt-month-cell">Month 3</div>
+        <div class="gantt-month-cell">Month 4</div>
+        <div class="gantt-month-cell">Month 5</div>
+        <div class="gantt-month-cell">Month 6</div>
+      </div>
+    </div>
+    <div class="gantt-data-row">
+      <div class="gantt-label"><div class="g-dot" style="background:var(--red)"></div><div><div class="g-name">P0 啟動 &amp; 需求調研</div><div class="g-weeks">W1–W3</div></div></div>
+      <div class="gantt-bar-zone"><div class="g-track"><div class="g-bar" style="left:0%;width:12.5%;background:var(--red)">需求調研</div></div></div>
+    </div>
+    <div class="gantt-data-row">
+      <div class="gantt-label"><div class="g-dot" style="background:var(--green)"></div><div><div class="g-name">P1 系統設計</div><div class="g-weeks">W4–W7</div></div></div>
+      <div class="gantt-bar-zone"><div class="g-track"><div class="g-bar" style="left:12.5%;width:16.7%;background:var(--green)">系統設計</div></div></div>
+    </div>
+    <div class="gantt-data-row">
+      <div class="gantt-label"><div class="g-dot" style="background:var(--blue)"></div><div><div class="g-name">P2 核心功能開發</div><div class="g-weeks">W8–W15</div></div></div>
+      <div class="gantt-bar-zone"><div class="g-track"><div class="g-bar" style="left:29.2%;width:33.3%;background:var(--blue)">Sprint 1–3</div></div></div>
+    </div>
+    <div class="gantt-data-row">
+      <div class="gantt-label"><div class="g-dot" style="background:var(--amber)"></div><div><div class="g-name">P3 進階功能開發</div><div class="g-weeks">W16–W19</div></div></div>
+      <div class="gantt-bar-zone"><div class="g-track"><div class="g-bar" style="left:62.5%;width:16.7%;background:var(--amber)">Sprint 4–5</div></div></div>
+    </div>
+    <div class="gantt-data-row">
+      <div class="gantt-label"><div class="g-dot" style="background:var(--teal)"></div><div><div class="g-name">P4 測試 &amp; UAT</div><div class="g-weeks">W20–W22</div></div></div>
+      <div class="gantt-bar-zone"><div class="g-track"><div class="g-bar" style="left:79.2%;width:12.5%;background:var(--teal)">QA / UAT</div></div></div>
+    </div>
+    <div class="gantt-data-row">
+      <div class="gantt-label"><div class="g-dot" style="background:var(--purple)"></div><div><div class="g-name">P5 上線部署</div><div class="g-weeks">W23–W24</div></div></div>
+      <div class="gantt-bar-zone"><div class="g-track"><div class="g-bar" style="left:91.7%;width:8.3%;background:var(--purple)">Go-Live</div></div></div>
+    </div>
+    <div class="gantt-data-row" style="background:rgba(245,243,239,0.6)">
+      <div class="gantt-label"><div class="g-dot" style="background:var(--amber)"></div><div><div class="g-name" style="color:var(--amber)">⬦ 重要里程碑</div></div></div>
+      <div class="gantt-bar-zone">
+        <div class="g-track" style="background:transparent">
+          <div style="position:absolute;left:29%;top:50%;transform:translate(-50%,-50%);font-size:10px;color:var(--amber);white-space:nowrap;font-family:'DM Mono',monospace;text-align:center;line-height:1.3">▼ 設計凍結<br>W7</div>
+          <div style="position:absolute;left:79%;top:50%;transform:translate(-50%,-50%);font-size:10px;color:var(--teal);white-space:nowrap;font-family:'DM Mono',monospace;text-align:center;line-height:1.3">▼ UAT 通過<br>W22</div>
+          <div style="position:absolute;left:97%;top:50%;transform:translate(-50%,-50%);font-size:10px;color:var(--red);white-space:nowrap;font-family:'DM Mono',monospace;text-align:center;line-height:1.3">★ Go-Live<br>W24</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RISKS -->
+  <div class="sec-label">
+    <span class="sec-label-text">// 風險管理矩陣</span>
+    <div class="sec-label-line"></div>
+  </div>
+
+  <div class="risk-grid">
+    <div class="risk-card"><div class="risk-card-top"><div class="risk-title">需求範疇蔓延（Scope Creep）</div><span class="risk-lvl hi">高風險</span></div><div class="risk-desc">開發期間業主持續追加需求，導致工期延誤、資源超耗，尤其在 P2 開發階段最常見。</div><div class="risk-action"><strong>⚡ 因應措施</strong>需求凍結後啟動正式變更管制（CCB）；新需求列入下一版本待辦；每週 Sprint Review 確認範疇</div></div>
+    <div class="risk-card"><div class="risk-card-top"><div class="risk-title">關鍵人員異動或缺席</div><span class="risk-lvl hi">高風險</span></div><div class="risk-desc">核心開發人員離職或長期請假，導致技術知識斷層，影響開發進度與品質。</div><div class="risk-action"><strong>⚡ 因應措施</strong>知識文件化（Wiki/Confluence）；關鍵模組配置 2 人以上；建立 Code Review 機制確保知識共享</div></div>
+    <div class="risk-card"><div class="risk-card-top"><div class="risk-title">第三方系統整合困難</div><span class="risk-lvl hi">高風險</span></div><div class="risk-desc">與 LDAP、Email Server、Teams 整合時遭遇 API 限制、防火牆阻擋或版本不相容問題。</div><div class="risk-action"><strong>⚡ 因應措施</strong>P1 階段提前進行 POC 整合測試；預留 Buffer 時間；準備替代方案（如本地帳號作為 Fallback）</div></div>
+    <div class="risk-card"><div class="risk-card-top"><div class="risk-title">UAT 大量缺陷導致延期</div><span class="risk-lvl md">中風險</span></div><div class="risk-desc">使用者驗收時發現大量功能缺陷或業務邏輯錯誤，需大幅修改導致上線時程延後。</div><div class="risk-action"><strong>⚡ 因應措施</strong>每個 Sprint 完成後舉行 Sprint Demo（早期驗收）；邀請業主全程參與設計審查；缺陷分級機制</div></div>
+    <div class="risk-card"><div class="risk-card-top"><div class="risk-title">效能瓶頸（大量工單累積）</div><span class="risk-lvl md">中風險</span></div><div class="risk-desc">系統上線後工單量快速累積，導致查詢效能下降，報表和搜尋模組受影響最大。</div><div class="risk-action"><strong>⚡ 因應措施</strong>P4 進行完整負載測試；設計資料分頁與索引優化；規劃資料封存策略（2年以上工單轉移至歷史庫）</div></div>
+    <div class="risk-card"><div class="risk-card-top"><div class="risk-title">使用者抗拒變革</div><span class="risk-lvl md">中風險</span></div><div class="risk-desc">員工習慣舊有方式（電話/Email報修），不願使用新系統，導致採用率低落。</div><div class="risk-action"><strong>⚡ 因應措施</strong>上線前充分訓練與宣導；設置「變革大使」（各部門推廣窗口）；上線初期舊管道仍接受但同步自動開單</div></div>
+  </div>
+
+  <!-- TEAM -->
+  <div class="sec-label">
+    <span class="sec-label-text">// 建議團隊組成</span>
+    <div class="sec-label-line"></div>
+  </div>
+
+  <div class="team-grid">
+    <div class="team-card"><div class="t-role">Project Management</div><div class="t-title">專案經理（PM）</div><div class="t-count">× 1</div><div class="t-resp">進度管控、風險管理、利害關係人溝通、Sprint 規劃</div></div>
+    <div class="team-card"><div class="t-role">Business Analysis</div><div class="t-title">業務分析師（BA）</div><div class="t-count">× 1</div><div class="t-resp">需求調研、User Stories 撰寫、UAT 協調、流程設計</div></div>
+    <div class="team-card"><div class="t-role">Solution Architecture</div><div class="t-title">系統架構師（SA）</div><div class="t-count">× 1</div><div class="t-resp">技術選型、架構設計、API 規格、整合設計</div></div>
+    <div class="team-card"><div class="t-role">UX / UI Design</div><div class="t-title">UX/UI 設計師</div><div class="t-count">× 1</div><div class="t-resp">使用者研究、Wireframe、高保真設計、Design System</div></div>
+    <div class="team-card"><div class="t-role">Backend Development</div><div class="t-title">後端工程師</div><div class="t-count">× 2–3</div><div class="t-resp">API 開發、資料庫、SLA 引擎、通知服務、Auth</div></div>
+    <div class="team-card"><div class="t-role">Frontend Development</div><div class="t-title">前端工程師</div><div class="t-count">× 2</div><div class="t-resp">UI 實作、RWD、PWA、Dashboard、使用者介面</div></div>
+    <div class="team-card"><div class="t-role">Quality Assurance</div><div class="t-title">測試工程師（QA）</div><div class="t-count">× 1–2</div><div class="t-resp">Test Case 撰寫、功能/整合/效能/資安測試、UAT 支援</div></div>
+    <div class="team-card"><div class="t-role">DevOps / Infrastructure</div><div class="t-title">DevOps 工程師</div><div class="t-count">× 1</div><div class="t-resp">CI/CD Pipeline、容器化部署、監控、備份、DR</div></div>
+  </div>
+
+</div>
+
+<div class="footer">
+  <div>
+    <div class="footer-brand">SR <em>3.0</em></div>
+    <div style="font-size:11px;margin-top:4px;font-family:'DM Mono',monospace;letter-spacing:0.08em">Help Desk System — Project Planning Document v1.0</div>
+  </div>
+  <div class="footer-meta">
+    <div class="footer-stat"><div class="footer-num">24</div><div class="footer-lbl">週 Total</div></div>
+    <div class="footer-stat"><div class="footer-num">8–12</div><div class="footer-lbl">人 Team</div></div>
+    <div class="footer-stat"><div class="footer-num">8</div><div class="footer-lbl">模組 Modules</div></div>
+  </div>
+</div>
+
+<script>
+function togglePhase(headEl) {
+  const body = headEl.nextElementSibling;
+  const btn = headEl.querySelector('.phase-toggle');
+  const isOpen = body.classList.contains('open');
+  body.classList.toggle('open', !isOpen);
+  btn.classList.toggle('open', !isOpen);
+}
+function toggleAll() {
+  const bodies = document.querySelectorAll('.phase-body');
+  const btns = document.querySelectorAll('.phase-toggle');
+  const anyOpen = [...bodies].some(b => b.classList.contains('open'));
+  bodies.forEach((b, i) => {
+    b.classList.toggle('open', !anyOpen);
+    btns[i].classList.toggle('open', !anyOpen);
+  });
+}
+document.querySelector('.phase-body').classList.add('open');
+document.querySelector('.phase-toggle').classList.add('open');
+</script>
+</body>
+</html>
